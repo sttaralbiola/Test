@@ -17,9 +17,9 @@ HOSTING PANEL (LINUX)
 
 For commands other than /help, set your Discord custom status to:
 Luraph v15.1 deobf https://discord.gg/w8ggDtsqe6
-User 1350114888940523635 and members with role 1387797482607739010 are exempt.
+Commands work only in channel 1512068420760244405 and its threads. The owner (user 1503031728879702281) is exempt.
 
-This bot supports only Luraph v14.7, v14.8, v14.9, v15, and v15.1. v15.1 is VIP-only through /vipdeob and requires role 1387797482607739010. It needs bin/luau and bin/luau-ast on Linux. host_start.py tries to build them; the host must have git, CMake, g++, Python, and GitHub network access. If it cannot, ask the provider to supply those Linux tools.
+This bot supports only Luraph v14.7, v14.8, v14.9, v15, and v15.1. v15.1 is for the owner only, through /vipdeob. It needs bin/luau and bin/luau-ast on Linux. host_start.py tries to build them; the host must have git, CMake, g++, Python, and GitHub network access. If it cannot, ask the provider to supply those Linux tools.
 
-Use /deob for public v14.7, v14.8, v14.9, or v15. Use /vipdeob for v15.1 (VIP role required). Use /detect to identify Luraph, /get to fetch a public URL, /supported for the version list, and /help for command details. The default input limit is 25 MiB (configure MAX_SOURCE_MB in the host panel, from 1 to 100). A run can take up to 14 minutes and needs enough host CPU/RAM; your hoster's upload and runtime caps still apply.
+Use /deob for public v14.7, v14.8, v14.9, or v15. Use /vipdeob for v15.1 (owner only). Use /detect to identify Luraph, /get to fetch a public URL, /supported for the version list, and /help for command details. The default input limit is 25 MiB (configure MAX_SOURCE_MB in the host panel, from 1 to 100). A run can take up to 14 minutes and needs enough host CPU/RAM; your hoster's upload and runtime caps still apply.
 

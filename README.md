@@ -5,13 +5,13 @@ This build contains only the Luraph deobfuscation engines: **v14.7, v14.8, v14.9
 ## Commands
 
 - `/deob` — upload a Lua/Luau file, paste source, or provide a loader URL. Choose public Luraph v14.7, v14.8, v14.9, or v15. Results are posted publicly as `.lua` files.
-- `/vipdeob` — run Luraph v15.1. Requires role `1387797482607739010`.
+- `/vipdeob` — run Luraph v15.1. Owner only (user `1503031728879702281`).
 - `/detect` — identifies a Luraph version when its header or source shape makes that possible. Other formats are reported as unsupported.
 - `/get` — fetches source from a public HTTP/HTTPS URL.
-- `/supported` — lists public engines and the VIP-only v15.1 engine.
+- `/supported` — lists public engines and the owner-only v15.1 engine.
 - `/help` — explains the commands.
 
-Commands are limited to channels `1560018065112965150` and `1560787704537419776` (and threads under those channels). Commands other than `/help` require this custom status: `Luraph v15.1 deobf https://discord.gg/w8ggDtsqe6`. User `1350114888940523635` and members with role `1387797482607739010` bypass that check.
+Commands are limited to channel `1512068420760244405` (and its threads). Commands other than `/help` require this custom status: `Luraph v15.1 deobf https://discord.gg/w8ggDtsqe6`. The owner (user `1503031728879702281`) bypasses that check.
 
 ## Windows setup
 
@@ -40,7 +40,7 @@ Deploy this repository as a service; Railway builds the `Dockerfile`, which comp
 - Engine time limit: 14 minutes. Larger jobs need more CPU/RAM, and a host that kills long-running processes may stop them sooner.
 - The engine may use up to 48 trace runs and 2,000 devirtualization rounds, stopping early when it reaches a fixed point.
 - Runtime errors such as `script error` are reported with a **Deobfuscation Failed.** embed instead of being presented as successful output.
-- Luraph v14 engines are selected with the version buttons. v15 uses the included v15 engine; v15.1 is VIP-only through `/vipdeob`.
+- Luraph v14 engines are selected with the version buttons. v15 uses the included v15 engine; v15.1 is owner only, through `/vipdeob`.
 - A loader URL may need authentication or game/runtime state; plain HTTP fetching cannot supply that context.
 
 Only use this bot on code you are authorized to inspect. Keep `.env` and your bot token private.
