@@ -43,9 +43,7 @@ MAX_CONCURRENT_JOBS = max(1, int(os.environ.get("MAX_CONCURRENT_JOBS", "1")))
 DEFAULT_UPLOAD_LIMIT = 10 * 1024 * 1024
 REQUIRED_STATUS = "Luraph v15.1 deobf https://discord.gg/w8ggDtsqe6"
 REQUIRED_STATUS_MARKDOWN = "Luraph v15.1 deobf [https://discord.gg/w8ggDtsqe6](https://discord.gg/w8ggDtsqe6)"
-STATUS_BYPASS_USER_ID = 1503031728879702281
-VIP_ROLE_ID = 1387797482607739010
-STATUS_BYPASS_ROLE_ID = VIP_ROLE_ID
+OWNER_ID = 1503031728879702281  # may use /vipdeob and skips the status check
 ALLOWED_CHANNEL_IDS = frozenset({1512068420760244405})
 REQUIRED_CHANNEL_ID = 1512068420760244405
 EMBED_COLOR = discord.Color.from_rgb(0, 0, 0)
@@ -354,12 +352,12 @@ def run_engine(source: str, version: str) -> tuple[str, str]:
         return decoded, engine_log
 
 
+def is_owner(user: discord.abc.User) -> bool:
+    return user.id == OWNER_ID
+
+
 def status_is_allowed(user: discord.abc.User) -> bool:
-    if user.id == STATUS_BYPASS_USER_ID:
-        return True
-    if isinstance(user, discord.Member) and any(
-        role.id == STATUS_BYPASS_ROLE_ID for role in user.roles
-    ):
+    if is_owner(user):
         return True
     activities = getattr(user, "activities", ())
     custom_text = " ".join(
@@ -456,7 +454,7 @@ def support_status(label: str) -> str:
     if normalized.startswith("luraph v14.7") or normalized.startswith("luraph v14.8") or normalized.startswith("luraph v14.9"):
         return "Supported by this bot."
     if normalized.startswith("luraph v15.1"):
-        return "VIP-only; use /vipdeob."
+        return "Owner only; use /vipdeob."
     if normalized.startswith("luraph v15"):
         return "Supported by this bot."
     if "luraph v14" in normalized and "ambiguous" in normalized:
@@ -577,12 +575,6 @@ PUBLIC_ENGINE_OPTIONS = [
 VIP_ENGINE_OPTIONS = [("15.1", "Luraph 15.1")]
 
 
-def member_has_vip_role(user: discord.abc.User) -> bool:
-    if user.id == STATUS_BYPASS_USER_ID:
-        return True
-    return isinstance(user, discord.Member) and any(role.id == VIP_ROLE_ID for role in user.roles)
-
-
 def recommended_engine(label: str) -> str | None:
     normalized = label.casefold()
     luraph = re.match(r"luraph v(14\.7|14\.8|14\.9|15\.1|15)(?:\b|$)", normalized)
@@ -633,8 +625,8 @@ async def run_selected_deob(interaction: discord.Interaction, source: str, engin
         allowed = {name for name, _label in PUBLIC_ENGINE_OPTIONS + VIP_ENGINE_OPTIONS}
         if engine not in allowed:
             raise ValueError("That deobfuscator is not available.")
-        if engine == "15.1" and not member_has_vip_role(interaction.user):
-            raise ValueError("Luraph v15.1 is available only to members with the VIP role.")
+        if engine == "15.1" and not is_owner(interaction.user):
+            raise ValueError("Luraph v15.1 is available only to the bot owner.")
         if engine_slots.locked():
             await send_result(interaction, content="⏳ Another job is running. Yours is queued and will start automatically.")
         async with engine_slots:
@@ -683,8 +675,8 @@ class DeobEngineButton(discord.ui.Button):
         if self.engine not in dict(view.engine_options):
             await interaction.response.send_message("That engine is not available in this panel.", ephemeral=True)
             return
-        if self.engine == "15.1" and not member_has_vip_role(interaction.user):
-            await interaction.response.send_message("Luraph v15.1 is VIP-only.", ephemeral=True)
+        if self.engine == "15.1" and not is_owner(interaction.user):
+            await interaction.response.send_message("Luraph v15.1 is for the bot owner only.", ephemeral=True)
             return
         view.stop()
         await interaction.response.defer(thinking=True, ephemeral=False)
@@ -787,7 +779,7 @@ async def prepare_deob_request(
         if recommended and suggested_name:
             detail += f" **{suggested_name}** is the recommended deobfuscator."
         elif recommended == "15.1":
-            detail += " This version needs `/vipdeob` (VIP role)."
+            detail += " This version needs `/vipdeob` (bot owner only)."
         elif recommended:
             detail += " Run it with `/deob` instead."
         else:
@@ -823,11 +815,11 @@ async def deob_command(interaction: discord.Interaction, file: discord.Attachmen
     await prepare_deob_request(interaction, file, code, PUBLIC_ENGINE_OPTIONS)
 
 
-@bot.tree.command(name="vipdeob", description="VIP-only Luraph v15.1 deobfuscator.")
+@bot.tree.command(name="vipdeob", description="Owner-only Luraph v15.1 deobfuscator.")
 @discord.app_commands.describe(file="Lua/Luau source file (up to configured limit)", code="Paste source code or a loadstring URL")
 async def vipdeob_command(interaction: discord.Interaction, file: discord.Attachment | None = None, code: str | None = None) -> None:
-    if not member_has_vip_role(interaction.user):
-        await interaction.response.send_message("`/vipdeob` is available only to members with the VIP role.", ephemeral=True)
+    if not is_owner(interaction.user):
+        await interaction.response.send_message("`/vipdeob` is available only to the bot owner.", ephemeral=True)
         return
     if not await require_status(interaction):
         return
@@ -886,7 +878,7 @@ async def supported_command(interaction: discord.Interaction) -> None:
         timestamp=discord.utils.utcnow(),
     )
     embed.add_field(name="Public", value="**v14.7** · **v14.8** · **v14.9** · **v15**", inline=False)
-    embed.add_field(name="VIP only", value="**v15.1** · use `/vipdeob` (role required)", inline=False)
+    embed.add_field(name="Owner only", value="**v15.1** · use `/vipdeob`", inline=False)
     embed.add_field(name="Input", value=f"Lua/Luau file, pasted source, or a loader URL. Maximum input size: {MAX_SOURCE_MB} MB.", inline=False)
     embed.add_field(name="Linux host requirement", value="The host needs `bin/luau` and `bin/luau-ast`. Start with `host_start.py` to build them if the host provides git, CMake, g++, and network access.", inline=False)
     embed.set_author(name="Lua Deobfuscator")
@@ -910,8 +902,8 @@ async def help_command(interaction: discord.Interaction) -> None:
         inline=False,
     )
     embed.add_field(
-        name="`/vipdeob` · VIP deobfuscator",
-        value="Run the Luraph v15.1 engine. Requires the VIP role.",
+        name="`/vipdeob` · Owner deobfuscator",
+        value="Run the Luraph v15.1 engine. Bot owner only.",
         inline=False,
     )
     embed.add_field(
@@ -934,7 +926,7 @@ async def help_command(interaction: discord.Interaction) -> None:
         value="Show this command list.",
         inline=False,
     )
-    embed.set_footer(text="Set the required custom status or get the exempt role to use commands other than /help.")
+    embed.set_footer(text="Set the required custom status to use commands other than /help.")
     await interaction.response.send_message(embed=embed, allowed_mentions=discord.AllowedMentions.none(), ephemeral=False)
 
 
