@@ -43,11 +43,11 @@ MAX_CONCURRENT_JOBS = max(1, int(os.environ.get("MAX_CONCURRENT_JOBS", "1")))
 DEFAULT_UPLOAD_LIMIT = 10 * 1024 * 1024
 REQUIRED_STATUS = "Luraph v15.1 deobf https://discord.gg/w8ggDtsqe6"
 REQUIRED_STATUS_MARKDOWN = "Luraph v15.1 deobf [https://discord.gg/w8ggDtsqe6](https://discord.gg/w8ggDtsqe6)"
-STATUS_BYPASS_USER_ID = 1350114888940523635
+STATUS_BYPASS_USER_ID = 1503031728879702281
 VIP_ROLE_ID = 1387797482607739010
 STATUS_BYPASS_ROLE_ID = VIP_ROLE_ID
-ALLOWED_CHANNEL_IDS = frozenset({1560018065112965150, 1560787704537419776})
-REQUIRED_CHANNEL_ID = 1560787704537419776
+ALLOWED_CHANNEL_IDS = frozenset({1512068420760244405})
+REQUIRED_CHANNEL_ID = 1512068420760244405
 EMBED_COLOR = discord.Color.from_rgb(0, 0, 0)
 VERSION_RE = re.compile(r"protected using Luraph Obfuscator v(14\.(?:7|8|9)|15(?:\.\d+)?)\b", re.I)
 
@@ -385,8 +385,8 @@ def is_allowed_command_channel(channel: discord.abc.GuildChannel | discord.Threa
 async def require_command_channel(interaction: discord.Interaction) -> bool:
     if not is_allowed_command_channel(interaction.channel):
         await interaction.response.send_message(
-            "Use bot commands in <#1560018065112965150> or <#1560787704537419776> "
-            "(or a thread in either channel).", ephemeral=False,
+            "Use bot commands in <#1512068420760244405> "
+            "(or a thread in that channel).", ephemeral=False,
         )
         return False
     return True
@@ -578,6 +578,8 @@ VIP_ENGINE_OPTIONS = [("15.1", "Luraph 15.1")]
 
 
 def member_has_vip_role(user: discord.abc.User) -> bool:
+    if user.id == STATUS_BYPASS_USER_ID:
+        return True
     return isinstance(user, discord.Member) and any(role.id == VIP_ROLE_ID for role in user.roles)
 
 
